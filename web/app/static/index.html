@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LabelDelta</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="mark">LabelDelta</p>
+      <h1>Placement against the license</h1>
+    </div>
+    <p class="stage">Prototype · in-memory catalog</p>
+  </header>
+
+  <main>
+    <section class="panel" aria-labelledby="catalog-title">
+      <div class="panel-head">
+        <h2 id="catalog-title">Rights catalog</h2>
+        <p>Licensed assets and the grants that cover them.</p>
+      </div>
+      <div id="catalog" class="catalog"></div>
+      <p id="catalog-error" class="form-error" hidden></p>
+
+      <form id="asset-form" class="stack-form">
+        <h3>Add an asset</h3>
+        <label>Title <input name="title" required maxlength="160" placeholder="Track or cutdown"></label>
+        <label>Type
+          <select name="asset_type" id="asset-type" required></select>
+        </label>
+        <label>Rights holder <input name="rights_holder" required maxlength="160" placeholder="Label or estate"></label>
+        <button type="submit">Add asset</button>
+        <p class="form-error" data-error hidden></p>
+      </form>
+
+      <form id="grant-form" class="stack-form">
+        <h3>Add a grant</h3>
+        <label>Asset
+          <select name="asset_id" id="grant-asset" required></select>
+        </label>
+        <label>Licensee <input name="licensee" required maxlength="160" placeholder="Who received the rights"></label>
+        <fieldset>
+          <legend>Territories</legend>
+          <div id="territory-choices" class="choices"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Channels</legend>
+          <div id="channel-choices" class="choices"></div>
+        </fieldset>
+        <div class="dates">
+          <label>Starts <input name="starts_on" type="date" required value="2026-01-01"></label>
+          <label>Ends <input name="ends_on" type="date" required value="2026-12-31"></label>
+        </div>
+        <button type="submit">Add grant</button>
+        <p class="form-error" data-error hidden></p>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="check-title">
+      <div class="panel-head">
+        <h2 id="check-title">License check</h2>
+        <p>Country, channel, and broadcast date for one planned placement.</p>
+      </div>
+
+      <div class="presets" role="group" aria-label="Sample placements">
+        <button type="button" data-preset="covered">Covered · PL radio</button>
+        <button type="button" data-preset="territory">Gap · US radio</button>
+        <button type="button" data-preset="expired">Expired window</button>
+      </div>
+
+      <form id="check-form" class="stack-form">
+        <label>Asset
+          <select name="asset_id" id="check-asset" required></select>
+        </label>
+        <label>Country
+          <select name="country" id="check-country" required></select>
+        </label>
+        <label>Channel
+          <select name="channel" id="check-channel" required></select>
+        </label>
+        <label>Broadcast date
+          <input name="broadcast_date" type="date" required value="2026-07-01">
+        </label>
+        <button type="submit">Check placement</button>
+        <p class="form-error" data-error hidden></p>
+      </form>
+
+      <div id="verdict" class="verdict" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

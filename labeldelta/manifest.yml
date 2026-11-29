@@ -1,0 +1,32 @@
+modules:
+  jira:projectPage:
+    - key: labeldelta-project-page
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: LabelDelta
+  jira:issuePanel:
+    - key: labeldelta-issue-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: License check
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/c3ab857f-6357-4dc2-bd0c-a208bc23a587
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work

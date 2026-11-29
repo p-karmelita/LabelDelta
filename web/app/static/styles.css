@@ -1,0 +1,215 @@
+:root {
+  color-scheme: light;
+  --ink: #1b1914;
+  --muted: #5e574c;
+  --paper: #f4efe6;
+  --card: #fffdf8;
+  --line: #e4d9c8;
+  --teal: #143f4a;
+  --covered: #1d6a43;
+  --covered-bg: #e7f4ec;
+  --gap: #9c341f;
+  --gap-bg: #fbeae4;
+  --shadow: 0 16px 40px rgba(48, 36, 18, 0.08);
+  font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 420px at 100% -10%, #f7e2c4 0%, transparent 55%),
+    var(--paper);
+  color: var(--ink);
+}
+
+.top, main {
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: end;
+  padding: 36px 0 8px;
+}
+
+.mark {
+  margin: 0 0 6px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  color: var(--teal);
+  font-weight: 700;
+}
+
+h1, h2, h3, p { margin-top: 0; }
+
+h1 {
+  margin-bottom: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  font-size: clamp(2rem, 4vw, 3.1rem);
+  letter-spacing: -0.03em;
+}
+
+h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.7rem;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+h3 { margin-bottom: 12px; font-size: 1rem; }
+
+.stage, .panel-head p, .grant-meta, .empty {
+  color: var(--muted);
+}
+
+.stage { margin: 0 0 8px; }
+
+main {
+  display: grid;
+  grid-template-columns: 1.3fr 0.9fr;
+  gap: 20px;
+  padding: 20px 0 48px;
+}
+
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 22px;
+}
+
+.catalog { display: flex; flex-direction: column; gap: 12px; }
+
+.asset, .grant, .verdict {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.asset-head, .grant-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: start;
+}
+
+.asset h3, .grant h4 { margin: 0 0 4px; }
+
+.kind {
+  display: inline-block;
+  border-radius: 999px;
+  background: #efe6d6;
+  color: var(--teal);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+}
+
+.grants { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+
+.grant { background: #fbf7f0; }
+
+button, .text-button {
+  font: inherit;
+  cursor: pointer;
+}
+
+button {
+  background: var(--teal);
+  color: white;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 16px;
+}
+
+button:hover { filter: brightness(1.08); }
+
+.text-button {
+  background: transparent;
+  color: var(--gap);
+  border: 0;
+  padding: 0;
+}
+
+.stack-form, .dates {
+  display: grid;
+  gap: 10px;
+}
+
+.stack-form {
+  margin-top: 18px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+label, legend { font-size: 0.92rem; }
+
+input, select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid #d9cdb8;
+  background: white;
+  font: inherit;
+  color: inherit;
+}
+
+fieldset {
+  margin: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.choices label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.choices input { width: auto; margin: 0; }
+
+.dates { grid-template-columns: 1fr 1fr; }
+
+.presets { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.presets button {
+  background: transparent;
+  color: var(--teal);
+  border: 1px solid #b7c9ce;
+}
+
+.form-error { color: var(--gap); min-height: 0; }
+
+.verdict { margin-top: 16px; min-height: 92px; }
+
+.verdict.covered { background: var(--covered-bg); border-color: #b7dfc6; }
+.verdict.not_covered { background: var(--gap-bg); border-color: #f0c3b6; }
+.verdict strong { display: block; margin-bottom: 6px; font-size: 1.15rem; }
+.verdict.covered strong { color: var(--covered); }
+.verdict.not_covered strong { color: var(--gap); }
+
+.verdict ul { margin: 8px 0 0; padding-left: 18px; }
+
+@media (max-width: 860px) {
+  .top { flex-direction: column; align-items: start; }
+  main { grid-template-columns: 1fr; }
+}
