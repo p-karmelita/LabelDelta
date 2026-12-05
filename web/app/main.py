@@ -51,6 +51,10 @@ def create_app(store: Store | None = None) -> FastAPI:
     def create_asset(payload: AssetIn, request: Request) -> AssetOut:
         return request.app.state.store.create_asset(payload)
 
+    @app.get("/api/assets/{asset_id}", response_model=AssetOut)
+    def get_asset(asset_id: int, request: Request) -> AssetOut:
+        return request.app.state.store.get_asset(asset_id)
+
     @app.delete("/api/assets/{asset_id}", status_code=204)
     def delete_asset(asset_id: int, request: Request) -> None:
         _call(request.app.state.store.delete_asset, asset_id)
