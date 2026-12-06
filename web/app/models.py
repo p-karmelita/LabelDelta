@@ -49,9 +49,7 @@ class AssetIn(BaseModel):
 
 
 class AssetOut(AssetIn):
-    title: str
     id: int
-
 
 
 class GrantIn(BaseModel):

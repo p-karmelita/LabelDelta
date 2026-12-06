@@ -141,6 +141,8 @@ button:hover { filter: brightness(1.08); }
   padding: 0;
 }
 
+[data-edit-asset], #asset-cancel { color: var(--teal); }
+
 .stack-form, .dates {
   display: grid;
   gap: 10px;
