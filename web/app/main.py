@@ -1,8 +1,10 @@
+import os
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import TypeAdapter, ValidationError
 
 from app.compliance import REASON_TEXT, evaluate
 from app.models import (
@@ -20,6 +22,18 @@ from app.store import NotFoundError, Store
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 TERRITORIES = ["PL", "DE", "CZ", "FR", "IT", "ES", "GB", "US", "WORLD"]
+
+
+def load_asset_catalog(path: Path) -> Store:
+    try:
+        assets = TypeAdapter(list[AssetIn]).validate_json(path.read_bytes())
+    except (OSError, ValidationError) as error:
+        raise ValueError(f"Could not import the asset catalog from {path}.") from error
+
+    store = Store(seed=False)
+    for asset in assets:
+        store.create_asset(asset)
+    return store
 
 
 def create_app(store: Store | None = None) -> FastAPI:
@@ -53,7 +67,11 @@ def create_app(store: Store | None = None) -> FastAPI:
 
     @app.get("/api/assets/{asset_id}", response_model=AssetOut)
     def get_asset(asset_id: int, request: Request) -> AssetOut:
-        return request.app.state.store.get_asset(asset_id)
+        return _call(request.app.state.store.get_asset, asset_id)
+
+    @app.put("/api/assets/{asset_id}", response_model=AssetOut)
+    def update_asset(asset_id: int, payload: AssetIn, request: Request) -> AssetOut:
+        return _call(request.app.state.store.update_asset, asset_id, payload)
 
     @app.delete("/api/assets/{asset_id}", status_code=204)
     def delete_asset(asset_id: int, request: Request) -> None:
@@ -100,4 +118,5 @@ def _call(func, *args):
         raise HTTPException(status_code=404, detail=str(error)) from error
 
 
-app = create_app()
+asset_import_path = os.getenv("LABELDELTA_ASSET_IMPORT")
+app = create_app(load_asset_catalog(Path(asset_import_path)) if asset_import_path else None)

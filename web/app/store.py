@@ -85,6 +85,14 @@ class Store:
             self._assets[asset.id] = asset
             return asset
 
+    def update_asset(self, asset_id: int, payload: AssetIn) -> AssetOut:
+        with self._lock:
+            if asset_id not in self._assets:
+                raise NotFoundError("Asset", asset_id)
+            asset = AssetOut(id=asset_id, **payload.model_dump())
+            self._assets[asset_id] = asset
+            return asset
+
     def list_assets(self) -> list[AssetOut]:
         with self._lock:
             return list(self._assets.values())

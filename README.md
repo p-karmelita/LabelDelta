@@ -15,5 +15,30 @@ From the repository root:
 
 Open http://127.0.0.1:8000 . Interactive API docs are at http://127.0.0.1:8000/docs .
 
+Use **Edit** on a catalog entry to change its title, type, or rights holder. Saving keeps the asset ID and its existing grants.
+
+### Import an asset catalog at startup
+
+Save a UTF-8 JSON file containing an array of assets. Each entry uses the same fields as the add form. The supported types are `music`, `video`, and `still`.
+
+```json
+[
+  {
+    "title": "Evening Cut",
+    "asset_type": "video",
+    "rights_holder": "Frame & Co"
+  }
+]
+```
+
+Set the import path before starting the server.
+
+```powershell
+$env:LABELDELTA_ASSET_IMPORT = 'C:\data\assets.json'
+.\.venv\Scripts\python -m uvicorn app.main:app --app-dir web
+```
+
+The server validates the entire file at startup and stops with an error if it cannot load it. The imported catalog starts with new IDs and no grants. Edits live in memory, and a restart reloads the JSON file. Remove the variable with `Remove-Item Env:LABELDELTA_ASSET_IMPORT` to start with the demo catalog again.
+
 The Jira Forge app lives in `labeldelta/`. See `labeldelta/README.md`.
 

@@ -25,14 +25,15 @@
       <p id="catalog-error" class="form-error" hidden></p>
 
       <form id="asset-form" class="stack-form">
-        <h3>Add an asset</h3>
+        <h3 id="asset-form-title">Add an asset</h3>
         <label>Title <input name="title" required maxlength="160" placeholder="Track or cutdown"></label>
         <label>Type
           <select name="asset_type" id="asset-type" required></select>
         </label>
         <label>Rights holder <input name="rights_holder" required maxlength="160" placeholder="Label or estate"></label>
-        <button type="submit">Add asset</button>
-        <p class="form-error" data-error hidden></p>
+        <button id="asset-submit" type="submit">Add asset</button>
+        <button id="asset-cancel" class="text-button" type="button" hidden>Cancel</button>
+        <p class="form-error" data-error role="alert" hidden></p>
       </form>
 
       <form id="grant-form" class="stack-form">

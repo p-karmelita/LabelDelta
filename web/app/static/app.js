@@ -19,6 +19,10 @@ const PRESETS = {
 };
 
 const state = { meta: null, catalog: [] };
+const assetForm = document.getElementById("asset-form");
+const assetSubmit = document.getElementById("asset-submit");
+const assetCancel = document.getElementById("asset-cancel");
+let editingAssetId = null;
 
 function escapeHtml(value) {
   return String(value)
@@ -139,6 +143,7 @@ function renderCatalog() {
             </div>
             <div>
               <span class="kind">${escapeHtml(TYPE_LABEL[asset.asset_type] || asset.asset_type)}</span>
+              <button class="text-button" type="button" data-edit-asset="${asset.id}">Edit</button>
               <button class="text-button" type="button" data-delete-asset="${asset.id}">Remove</button>
             </div>
           </div>
@@ -151,6 +156,9 @@ function renderCatalog() {
   const options = assetOptions();
   fillSelect(grantAsset, options, previousGrant || options[0]?.value);
   fillSelect(checkAsset, options, previousCheck || options[0]?.value);
+  for (const button of document.querySelectorAll("[data-preset]")) {
+    button.hidden = !state.catalog.some((asset) => asset.title === PRESETS[button.dataset.preset].title);
+  }
 }
 
 function renderGrant(grant) {
@@ -185,38 +193,77 @@ function renderVerdict(result) {
 async function loadCatalog() {
   state.catalog = await api("/api/catalog");
   renderCatalog();
+  showCatalogError("");
+}
+
+function showCatalogError(message) {
+  const catalogError = document.getElementById("catalog-error");
+  catalogError.hidden = !message;
+  catalogError.textContent = message;
 }
 
 async function boot() {
-  const catalogError = document.getElementById("catalog-error");
   try {
     state.meta = await api("/api/meta");
     renderChoices();
     await loadCatalog();
   } catch (error) {
-    catalogError.hidden = false;
-    catalogError.textContent = error.message || "The API did not respond.";
+    showCatalogError(error.message || "The API did not respond.");
   }
 }
 
-document.getElementById("asset-form").addEventListener("submit", async (event) => {
+function setAssetForm(asset) {
+  editingAssetId = asset?.id ?? null;
+  assetForm.reset();
+  showFormError(assetForm, "");
+  document.getElementById("asset-form-title").textContent = asset ? "Edit asset" : "Add an asset";
+  assetSubmit.textContent = asset ? "Save changes" : "Add asset";
+  assetCancel.hidden = !asset;
+  if (asset) {
+    assetForm.elements.title.value = asset.title;
+    assetForm.elements.asset_type.value = asset.asset_type;
+    assetForm.elements.rights_holder.value = asset.rights_holder;
+    assetForm.elements.title.focus();
+  }
+}
+
+assetCancel.addEventListener("click", () => {
+  const assetId = editingAssetId;
+  setAssetForm(null);
+  document.querySelector(`[data-edit-asset="${assetId}"]`)?.focus();
+});
+
+assetForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const form = event.currentTarget;
-  showFormError(form, "");
-  const data = new FormData(form);
+  if (assetSubmit.disabled) return;
+  showFormError(assetForm, "");
+  const data = new FormData(assetForm);
+  const assetId = editingAssetId;
+  assetSubmit.disabled = true;
+  assetCancel.disabled = true;
+  let saved = false;
   try {
-    await api("/api/assets", {
-      method: "POST",
+    await api(assetId === null ? "/api/assets" : `/api/assets/${assetId}`, {
+      method: assetId === null ? "POST" : "PUT",
       body: JSON.stringify({
         title: data.get("title"),
         asset_type: data.get("asset_type"),
         rights_holder: data.get("rights_holder"),
       }),
     });
-    form.reset();
+    saved = true;
+    setAssetForm(null);
     await loadCatalog();
+    if (assetId !== null) document.querySelector(`[data-edit-asset="${assetId}"]`)?.focus();
   } catch (error) {
-    showFormError(form, error.message);
+    if (saved) {
+      showCatalogError(`Asset saved. Could not refresh the catalog. ${error.message}`);
+    } else {
+      showFormError(assetForm, error.message);
+    }
+  } finally {
+    assetSubmit.disabled = false;
+    assetCancel.disabled = false;
   }
 });
 
@@ -272,20 +319,29 @@ document.getElementById("check-form").addEventListener("submit", async (event) =
 });
 
 document.getElementById("catalog").addEventListener("click", async (event) => {
+  const editButton = event.target.closest("[data-edit-asset]");
+  if (editButton) {
+    if (assetSubmit.disabled) return;
+    const asset = state.catalog.find((item) => item.id === Number(editButton.dataset.editAsset));
+    if (asset) setAssetForm(asset);
+    return;
+  }
+
   const assetButton = event.target.closest("[data-delete-asset]");
   const grantButton = event.target.closest("[data-delete-grant]");
   try {
     if (assetButton) {
-      await api(`/api/assets/${assetButton.dataset.deleteAsset}`, { method: "DELETE" });
+      const assetId = Number(assetButton.dataset.deleteAsset);
+      if (assetId === editingAssetId && assetSubmit.disabled) return;
+      await api(`/api/assets/${assetId}`, { method: "DELETE" });
+      if (assetId === editingAssetId) setAssetForm(null);
       await loadCatalog();
     } else if (grantButton) {
       await api(`/api/grants/${grantButton.dataset.deleteGrant}`, { method: "DELETE" });
       await loadCatalog();
     }
   } catch (error) {
-    const catalogError = document.getElementById("catalog-error");
-    catalogError.hidden = false;
-    catalogError.textContent = error.message;
+    showCatalogError(error.message);
   }
 });
 
