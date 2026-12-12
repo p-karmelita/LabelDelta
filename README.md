@@ -40,5 +40,7 @@ $env:LABELDELTA_ASSET_IMPORT = 'C:\data\assets.json'
 
 The server validates the entire file at startup and stops with an error if it cannot load it. The imported catalog starts with new IDs and no grants. Edits live in memory, and a restart reloads the JSON file. Remove the variable with `Remove-Item Env:LABELDELTA_ASSET_IMPORT` to start with the demo catalog again.
 
-The Jira Forge app lives in `labeldelta/`. See `labeldelta/README.md`.
+## Jira Forge app
+
+The Forge app in `labeldelta/` is the same check inside Jira: a rights catalog per project, a placement on each work item, workflow validators, JQL fields, and a Rovo agent. It keeps its own data in Forge storage and does not call the web prototype. See `labeldelta/README.md`.
 
