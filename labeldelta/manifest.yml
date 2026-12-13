@@ -14,9 +14,194 @@ modules:
       render: native
       title: License check
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  jira:workflowValidator:
+    - key: labeldelta-license-required
+      name: Placement is licensed
+      description: Allows the transition only when the work item has a placement and a
+        grant on file covers it.
+      function: validate-required
+      projectTypes:
+        - company-managed
+        - team-managed
+    - key: labeldelta-license-if-set
+      name: Placement is licensed, when one is set
+      description: Blocks the transition when the work item has a placement that no
+        grant covers. Work items without a placement pass.
+      function: validate-if-set
+      projectTypes:
+        - company-managed
+        - team-managed
+  # Makes the placement saved on a work item searchable in JQL,
+  # for example: placementCountry = "DE" AND placementDate >= "2027-01-01"
+  jira:entityProperty:
+    - key: labeldelta-placement-index
+      entityType: issue
+      propertyKey: labeldelta.placement
+      values:
+        - path: assetId
+          type: string
+          searchAlias: placementAsset
+        - path: country
+          type: string
+          searchAlias: placementCountry
+        - path: channel
+          type: string
+          searchAlias: placementChannel
+        - path: broadcastDate
+          type: date
+          searchAlias: placementDate
+  rovo:agent:
+    - key: labeldelta-rights-agent
+      name: LabelDelta Rights Advisor
+      description: Answers whether a planned media placement is covered by a license
+        on file, and why not when it is not.
+      prompt: |
+        You are LabelDelta Rights Advisor. You help media and marketing teams
+        confirm that a planned placement of a licensed asset (music, video, or
+        a still image) is covered by a license grant before it ships.
+
+        A placement is an asset used in one country, on one channel, on one
+        broadcast date. A grant covers a placement when the country is in the
+        grant's territories (WORLD covers every country), the channel is in
+        the grant's channels, and the broadcast date falls inside the grant's
+        window. Channels are tv, radio, vod, social, and theatrical. Countries
+        are two-letter ISO codes such as PL, DE, or US. Dates are YYYY-MM-DD.
+
+        How to work:
+        - To check a specific work item, use check-work-item. When the user is
+          viewing a work item and names none, check that one.
+        - To check a placement that is not saved anywhere, use check-placement.
+          Convert country names to two-letter codes and dates to YYYY-MM-DD.
+          If the asset, country, channel, or date is missing, ask for it.
+          Never guess a value.
+        - To show what is licensed, use list-catalog.
+        - To review a project, use list-placements. Set onlyUncovered to true
+          when the user asks what is at risk, blocked, or not licensed.
+
+        How to answer:
+        - Lead with the verdict: covered or not covered.
+        - When covered, name the licensee whose grant covers it.
+        - When not covered, list each grant on file and the reason it misses,
+          then say what would have to change (another territory, channel, or
+          date, or a new grant).
+        - Report only what the actions return. Never state that something is
+          licensed without a "covered" verdict from an action. You do not give
+          legal advice; you report what the catalog says.
+        - If an action returns an error, tell the user what it says.
+      conversationStarters:
+        - Is this work item's placement licensed?
+        - Which placements in this project are not covered?
+        - What do we have licensed in this project?
+      actions:
+        - check-work-item
+        - check-placement
+        - list-catalog
+        - list-placements
+  # Exposes the same read-only actions as MCP tools for Rovo Studio agents
+  # and, once a site admin enables it, external MCP clients.
+  rovo:mcp:
+    - key: labeldelta-mcp
+      name: LabelDelta
+      tools:
+        - check-work-item
+        - check-placement
+        - list-catalog
+        - list-placements
+  action:
+    - key: check-work-item
+      name: Check work item license
+      function: action-check-work-item
+      actionVerb: GET
+      description: Checks whether the placement saved on a Jira work item is covered
+        by a license grant. Returns the verdict, the covering licensees, and the
+        reason each other grant misses.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: Key of the work item, for example MEDIA-12. Leave empty to use the
+            work item the user is viewing.
+    - key: check-placement
+      name: Check placement license
+      function: action-check-placement
+      actionVerb: GET
+      description: Checks whether a planned placement (asset, country, channel,
+        broadcast date) is covered by a license grant in a project's rights
+        catalog. Nothing is saved.
+      inputs:
+        asset:
+          title: Asset
+          type: string
+          required: true
+          description: Title of the licensed asset, for example "Midnight Harbour".
+        country:
+          title: Country
+          type: string
+          required: true
+          description: Two-letter ISO country code of the placement, for example DE.
+        channel:
+          title: Channel
+          type: string
+          required: true
+          description: "One of: tv, radio, vod, social, theatrical."
+        broadcastDate:
+          title: Broadcast date
+          type: string
+          required: true
+          description: Date of the placement as YYYY-MM-DD.
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Key of the Jira project whose catalog to use. Leave empty to use
+            the project the user is viewing.
+    - key: list-catalog
+      name: List licensed assets
+      function: action-list-catalog
+      actionVerb: GET
+      description: Lists the assets in a project's rights catalog with every license
+        grant (licensee, territories, channels, start and end date).
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Key of the Jira project. Leave empty to use the project the user is
+            viewing.
+    - key: list-placements
+      name: List placements
+      function: action-list-placements
+      actionVerb: GET
+      description: Lists the work items in a project that have a placement, each with
+        a live license verdict. Use it to find placements that are not covered.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Key of the Jira project. Leave empty to use the project the user is
+            viewing.
+        onlyUncovered:
+          title: Only uncovered
+          type: boolean
+          required: false
+          description: Set to true to return only placements that are not covered.
   function:
     - key: resolver
       handler: index.handler
+    - key: validate-required
+      handler: index.validateLicenseRequired
+    - key: validate-if-set
+      handler: index.validateLicenseIfSet
+    - key: action-check-work-item
+      handler: index.checkWorkItemAction
+    - key: action-check-placement
+      handler: index.checkPlacementAction
+    - key: action-list-catalog
+      handler: index.listCatalogAction
+    - key: action-list-placements
+      handler: index.listPlacementsAction
 resources:
   - key: main
     path: src/frontend/index.jsx
@@ -25,8 +210,9 @@ app:
     name: nodejs24.x
     memoryMB: 256
     architecture: arm64
-  id: ari:cloud:ecosystem::app/c3ab857f-6357-4dc2-bd0c-a208bc23a587
+  id: ari:cloud:ecosystem::app/bad85fe5-ad35-41a0-9a1f-bb9d918cc179
 permissions:
   scopes:
     - read:jira-work
     - write:jira-work
+    - storage:app
