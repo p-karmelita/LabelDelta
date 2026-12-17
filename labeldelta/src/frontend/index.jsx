@@ -1,6 +1,10 @@
 import React from "react";
 import ForgeReconciler, { Spinner, useProductContext } from "@forge/react";
 
+import IssuePanel from "./IssuePanel.jsx";
+import ProjectPage from "./ProjectPage.jsx";
+
+// One resource serves both Jira surfaces declared in manifest.yml.
 const App = () => {
   const context = useProductContext();
   const [status, setStatus] = useState(null);
