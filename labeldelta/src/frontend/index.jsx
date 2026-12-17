@@ -1,12 +1,5 @@
-import React, { useEffect, useState } from "react";
-import ForgeReconciler, {
-  Heading,
-  Lozenge,
-  Stack,
-  Text,
-  useProductContext,
-} from "@forge/react";
-import { invoke } from "@forge/bridge";
+import React from "react";
+import ForgeReconciler, { Spinner, useProductContext } from "@forge/react";
 
 const App = () => {
   const context = useProductContext();
