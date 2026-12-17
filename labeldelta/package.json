@@ -6,6 +6,9 @@
   "description": "LabelDelta for Jira. Codegeist 2026 licensing-rights check.",
   "license": "UNLICENSED",
   "main": "src/index.js",
+  "scripts": {
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"test/*.test.js\""
+  },
   "dependencies": {
     "@forge/bridge": "7.4.0",
     "@forge/react": "12.6.0",
