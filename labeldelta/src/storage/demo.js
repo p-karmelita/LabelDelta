@@ -21,4 +21,18 @@ export const DEMO_CATALOG = [
       },
     ],
   },
+  {
+    title: "City Lights Cutdown",
+    assetType: "video",
+    rightsHolder: "Frame & Co",
+    grants: [
+      {
+        licensee: "Frame & Co Distribution",
+        territories: ["WORLD"],
+        channels: ["tv", "vod"],
+        startsOn: "2025-01-01",
+        endsOn: "2027-06-30",
+      },
+    ],
+  },
 ];
