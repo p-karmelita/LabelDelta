@@ -41,7 +41,7 @@ Save a UTF-8 JSON file containing an array of assets. Each entry uses the same f
 ]
 ```
 
-Set the import path before starting the server.
+Run this optional step only after saving the file. Replace the example path with the path to your own JSON file.
 
 ```powershell
 $env:LABELDELTA_ASSET_IMPORT = 'C:\data\assets.json'
