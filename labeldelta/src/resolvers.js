@@ -8,6 +8,7 @@ import { deletePlacement, setPlacement } from "./jira/issues.js";
 import { checkIssue, checkPlacement, listPlacements } from "./services.js";
 import { catalog } from "./storage/forgeCatalog.js";
 import { DEMO_CATALOG } from "./storage/demo.js";
+import { reviewRelease } from "./release.js";
 
 const resolver = new Resolver();
 
@@ -93,6 +94,8 @@ define("loadDemoCatalog", async (request) => {
 define("listPlacements", (request) =>
   listPlacements(api.asUser(), projectOf(request).id),
 );
+
+define("reviewRelease", (request) => reviewRelease(api.asUser(), issueKeyOf(request)));
 
 define("getIssueCheck", async (request) => {
   const project = projectOf(request);

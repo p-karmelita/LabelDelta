@@ -50,6 +50,7 @@ export async function checkIssue(client, issueKey) {
   }
   return {
     issue: {
+      id: issue.id,
       key: issue.key,
       summary: issue.summary,
       projectId: issue.projectId,
@@ -70,7 +71,7 @@ export async function listPlacements(client, projectId) {
   const rows = issues.map((issue) => {
     const { placement, invalid } = readPlacement(issue.rawPlacement);
     let check;
-    if (invalid) {
+    if (invalid || !placement) {
       check = unresolved(null, INVALID_PLACEMENT);
     } else {
       const asset = assetsById.get(placement.assetId);

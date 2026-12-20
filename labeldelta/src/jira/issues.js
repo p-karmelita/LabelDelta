@@ -41,6 +41,7 @@ export async function getIssue(client, issueKey) {
   );
   const issue = await (await expectOk(response, "Work item", issueKey)).json();
   return {
+    id: issue.id,
     key: issue.key,
     summary: issue.fields?.summary || "",
     projectId: String(issue.fields.project.id),

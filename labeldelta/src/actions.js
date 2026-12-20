@@ -6,6 +6,7 @@ import { parsePlacement } from "./domain/validation.js";
 import { getProject, isIssueKey, isProjectRef } from "./jira/issues.js";
 import { checkIssue, checkPlacement, listPlacements } from "./services.js";
 import { catalog } from "./storage/forgeCatalog.js";
+import { reviewRelease } from "./release.js";
 
 // Rovo actions. All of them only read. Inputs are extracted by a model and can
 // be wrong, so nothing here trusts them for access: the project is always
@@ -66,6 +67,7 @@ function findAsset(assets, query) {
 function present(check) {
   return {
     verdict: check.verdict,
+    alternativeChannels: check.alternativeChannels || [],
     summary: check.summary,
     asset: check.asset?.title ?? null,
     placement: check.placement,
@@ -89,7 +91,7 @@ export const checkPlacementAction = action("check-placement", async (payload) =>
   return { project: project.key, ...present(await checkPlacement(project.id, placement)) };
 });
 
-export const checkWorkItemAction = action("check-work-item", async (payload) => {
+function resolveIssueKey(payload) {
   const current = payload.context?.jira?.issueKey;
   const issueKey = isIssueKey(payload.issueKey)
     ? payload.issueKey.trim().toUpperCase()
@@ -99,7 +101,18 @@ export const checkWorkItemAction = action("check-work-item", async (payload) => 
   if (!issueKey) {
     throw new ValidationError("Which work item? Give its key, for example MEDIA-12.");
   }
-  const { issue, check } = await checkIssue(api.asUser(), issueKey);
+  return issueKey;
+}
+
+export const reviewReleaseAction = action("review-release", (payload) => {
+  if (payload.issueKey && !isIssueKey(payload.issueKey)) {
+    throw new ValidationError("Provide a valid work item key, for example MEDIA-12.");
+  }
+  return reviewRelease(api.asUser(), resolveIssueKey(payload));
+});
+
+export const checkWorkItemAction = action("check-work-item", async (payload) => {
+  const { issue, check } = await checkIssue(api.asUser(), resolveIssueKey(payload));
   if (!check) {
     return {
       workItem: issue.key,

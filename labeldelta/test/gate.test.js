@@ -11,7 +11,9 @@ import {
   checkWorkItemAction,
   listCatalogAction,
   listPlacementsAction,
+  reviewReleaseAction,
 } from "../src/actions.js";
+import { reviewRelease } from "../src/release.js";
 import { catalog } from "../src/storage/forgeCatalog.js";
 import { validateLicenseIfSet, validateLicenseRequired } from "../src/validators.js";
 import { fakeJira, fakeKvs } from "./fakes.js";
@@ -29,9 +31,9 @@ beforeEach(async () => {
   jira = fakeJira({
     projects: { [PROJECT]: "MEDIA", 10001: "OTHER" },
     issues: {
-      "MEDIA-1": { summary: "Radio spot, Poland", projectId: PROJECT },
-      "MEDIA-2": { summary: "TV spot, US", projectId: PROJECT },
-      "MEDIA-3": { summary: "No media here", projectId: PROJECT },
+      "MEDIA-1": { id: "11", summary: "Radio spot, Poland", projectId: PROJECT },
+      "MEDIA-2": { id: "12", summary: "TV spot, US", projectId: PROJECT },
+      "MEDIA-3": { id: "13", summary: "No media here", projectId: PROJECT },
       "MEDIA-4": { summary: "Edited by hand", projectId: PROJECT, placement: { country: "Poland" } },
       "OTHER-1": { summary: "Other project", projectId: "10001" },
     },
@@ -67,6 +69,67 @@ beforeEach(async () => {
 });
 
 const transition = (key) => ({ issue: { key } });
+
+const prefix = "ari:cloud:jira:site:issue/";
+function graph(ids, hasNextPage = false) {
+  jira.requestTeamworkGraph = async (query, variables) => {
+    assert.match(query, /jiraWorkItemHierarchy/);
+    assert.deepEqual(variables, { id: prefix + "11", limit: 8 });
+    return {
+      ok: true,
+      json: async () => ({
+        data: { jiraWorkItemHierarchy: {
+          edges: ids.map((id) => ({ node: { id } })),
+          pageInfo: { hasNextPage },
+        } },
+      }),
+    };
+  };
+}
+
+test("release checks visible Jira items once and suggests only covered channels", async () => {
+  jira.issues["MEDIA-2"].placement.country = "PL";
+  graph(["11", "12", "12", "13"].map((id) => prefix + id));
+  const result = await reviewRelease(jira, "MEDIA-1", () => "site");
+  assert.equal(result.graph, "visible");
+  assert.equal(result.source.verdict, "covered");
+  assert.deepEqual(result.related.map((r) => r.verdict), ["not_covered", "no_placement"]);
+  assert.deepEqual(result.related[0].alternativeChannels, ["radio", "vod"]);
+  assert.equal(jira.calls.length, 3);
+});
+
+test("foreign ARIs and inaccessible Jira items give a partial review", async () => {
+  graph(["ari:cloud:jira:elsewhere:issue/13", prefix + "999", prefix + "12"]);
+  const result = await reviewRelease(jira, "MEDIA-1", () => "site");
+  assert.equal(result.graph, "partial");
+  assert.deepEqual(result.related.map((r) => r.workItem), ["MEDIA-2"]);
+  assert.deepEqual(result.related[0].alternativeChannels, []);
+  assert.equal(jira.calls.length, 3);
+});
+
+test("a graph outage preserves the source verdict and an empty page is distinct", async () => {
+  jira.requestTeamworkGraph = async () => ({ ok: false });
+  const result = await reviewRelease(jira, "MEDIA-1", () => "site");
+  assert.equal(result.graph, "unavailable");
+  assert.equal(result.source.verdict, "covered");
+  graph([]);
+  assert.equal((await reviewRelease(jira, "MEDIA-1", () => "site")).graph, "visible");
+  graph([], true);
+  assert.equal((await reviewRelease(jira, "MEDIA-1", () => "site")).graph, "partial");
+});
+
+test("release action rejects bad keys and checks access before graph traversal", async () => {
+  assert.match((await reviewReleaseAction({ issueKey: "bad" })).error, /valid/);
+  assert.equal(jira.calls.length, 0);
+  assert.match((await reviewReleaseAction({ issueKey: "MEDIA-999" })).error, /not found/);
+  assert.equal(jira.calls.length, 1);
+});
+
+test("a missing property in a search result does not interrupt other checks", async () => {
+  jira.issues["MEDIA-2"].placement = null;
+  const result = await listPlacementsAction({ projectKey: "MEDIA" });
+  assert.equal(result.workItems.find((r) => r.workItem === "MEDIA-2").verdict, "not_covered");
+});
 
 test("a covered placement passes both validators", async () => {
   assert.deepEqual(await validateLicenseRequired(transition("MEDIA-1")), { result: true });
