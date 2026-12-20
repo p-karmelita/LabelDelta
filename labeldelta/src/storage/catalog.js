@@ -64,11 +64,25 @@ export function createCatalog({ kvs, beginsWith, newId = randomUUID }) {
     await kvs.delete(assetKey(projectId, assetId));
   }
 
+  async function addGrant(projectId, assetId, input) {
+    const grant = { id: newId(), ...parseGrant(input) };
+    const current = await getAsset(projectId, assetId);
+    if (current.grants.length >= MAX_GRANTS_PER_ASSET) {
+      throw new ValidationError(
+        `An asset can hold up to ${MAX_GRANTS_PER_ASSET} grants.`,
+      );
+    }
+    const asset = { ...current, grants: [...current.grants, grant] };
+    await kvs.set(assetKey(projectId, assetId), asset);
+    return asset;
+  }
+
   return {
     listAssets,
     getAsset,
     createAsset,
     updateAsset,
     deleteAsset,
+    addGrant,
   };
 }
