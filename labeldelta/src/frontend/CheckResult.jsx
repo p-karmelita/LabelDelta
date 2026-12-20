@@ -13,3 +13,6 @@ export const VerdictLozenge = ({ check }) =>
             Not covered
         </Lozenge>
     );
+
+export const grantLine = (grant) =>
+    `${grant.territories.join(", ")} · ${grant.channels.join(", ")} · ${grant.startsOn} to ${grant.endsOn}`;
