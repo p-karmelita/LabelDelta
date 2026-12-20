@@ -31,6 +31,9 @@ const ProjectPage = () => {
     }, 25000);
     call("getCatalog")
       .then((result) => {
+        if (!result?.meta || !Array.isArray(result.assets)) {
+          throw new Error("The rights catalog response was incomplete.");
+        }
         if (!cancelled) {
           setAssets(result.assets);
           setMeta(result.meta);
