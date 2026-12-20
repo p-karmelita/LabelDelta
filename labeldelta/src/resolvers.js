@@ -1,0 +1,48 @@
+import api from "@forge/api";
+import Resolver from "@forge/resolver";
+
+import { META } from "./domain/constants.js";
+import { isExpected, ValidationError } from "./domain/errors.js";
+import { parsePlacement } from "./domain/validation.js";
+import { deletePlacement, setPlacement } from "./jira/issues.js";
+import { checkIssue, checkPlacement, listPlacements } from "./services.js";
+import { catalog } from "./storage/forgeCatalog.js";
+import { DEMO_CATALOG } from "./storage/demo.js";
+
+const resolver = new Resolver();
+
+// Expected failures travel as data so the UI can show the message as written.
+// Anything else is logged and rethrown.
+function define(name, handler) {
+  resolver.define(name, async (request) => {
+    try {
+      return { ok: true, data: await handler(request) };
+    } catch (error) {
+      if (isExpected(error)) {
+        return { ok: false, error: error.message };
+      }
+      console.error(`Resolver ${name} failed`, error);
+      throw error;
+    }
+  });
+}
+
+// Project and work item always come from the Forge context, never from the
+// payload, so a caller cannot reach another project's catalog.
+function projectOf({ context }) {
+  const project = context?.extension?.project;
+  if (!project?.id) {
+    throw new ValidationError("Open LabelDelta from a Jira project.");
+  }
+  return { id: String(project.id), key: project.key };
+}
+
+function issueKeyOf({ context }) {
+  const key = context?.extension?.issue?.key;
+  if (!key) {
+    throw new ValidationError("Open License check from a work item.");
+  }
+  return key;
+}
+
+export const handler = resolver.getDefinitions();
