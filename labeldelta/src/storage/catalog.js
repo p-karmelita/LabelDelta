@@ -46,8 +46,29 @@ export function createCatalog({ kvs, beginsWith, newId = randomUUID }) {
     return asset;
   }
 
+  async function createAsset(projectId, input) {
+    const asset = { id: newId(), ...parseAsset(input), grants: [] };
+    await kvs.set(assetKey(projectId, asset.id), asset);
+    return asset;
+  }
+
+  async function updateAsset(projectId, assetId, input) {
+    const current = await getAsset(projectId, assetId);
+    const asset = { ...current, ...parseAsset(input) };
+    await kvs.set(assetKey(projectId, assetId), asset);
+    return asset;
+  }
+
+  async function deleteAsset(projectId, assetId) {
+    await getAsset(projectId, assetId);
+    await kvs.delete(assetKey(projectId, assetId));
+  }
+
   return {
     listAssets,
     getAsset,
+    createAsset,
+    updateAsset,
+    deleteAsset,
   };
 }
