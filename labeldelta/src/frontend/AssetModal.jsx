@@ -2,14 +2,18 @@ import React, { useState } from "react";
 import {
   Button,
   Label,
+  LoadingButton,
   Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
   ModalTitle,
+  SectionMessage,
   Stack,
+  Text,
   Textfield,
 } from "@forge/react";
+
 import { call } from "./api.js";
 
 /** Add an asset, or edit one when `asset` is given. Grants are kept on edit. */
@@ -68,10 +72,23 @@ const AssetModal = ({ meta, asset, onSaved, onClose }) => {
                   maxLength={160}
               />
             </Stack>
+            {error && (
+                <SectionMessage appearance="error">
+                  <Text>{error}</Text>
+                </SectionMessage>
+            )}
         <ModalFooter>
           <Button appearance="subtle" onClick={onClose}>
             Cancel
           </Button>
+          <LoadingButton
+              appearance="primary"
+              isLoading={saving}
+              isDisabled={!form.title.trim() || !form.rightsHolder.trim()}
+              onClick={save}
+          >
+            {asset ? "Save" : "Add asset"}
+          </LoadingButton>
         </ModalFooter>
       </Modal>
   );
