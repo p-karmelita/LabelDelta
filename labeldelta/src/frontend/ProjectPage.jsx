@@ -47,6 +47,7 @@ const ProjectPage = () => {
       .finally(() => clearTimeout(timer));
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
   }, []);
 
