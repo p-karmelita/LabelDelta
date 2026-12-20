@@ -43,7 +43,8 @@ const ProjectPage = () => {
         if (!cancelled) {
           setError(failure.message);
         }
-      });
+      })
+      .finally(() => clearTimeout(timer));
     return () => {
       cancelled = true;
     };
