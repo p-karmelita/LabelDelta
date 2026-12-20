@@ -102,6 +102,13 @@ const IssuePanel = () => {
           </Text>
           <ButtonGroup label="Placement actions">
             <Button onClick={() => setEditing(true)}>Edit placement</Button>
+            <LoadingButton
+              appearance="subtle"
+              isLoading={busy === "clear"}
+              onClick={() => run("clearPlacement", undefined, "clear")}
+            >
+              Remove placement
+            </LoadingButton>
           </ButtonGroup>
         </Stack>
       )}
