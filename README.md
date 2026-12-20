@@ -14,6 +14,8 @@ LabelDelta helps teams check media rights before release. Built for Codegeist 20
 
 ## Web prototype
 
+https://label-delta.replit.app/
+
 FastAPI app in `web/`. It keeps an in-memory rights catalog and checks a placement (country, channel, broadcast date) against the grants on file. Data resets when the server stops.
 
 From the repository root:
