@@ -45,6 +45,21 @@ const CatalogTab = ({ meta, assets, setAssets }) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
+  const run = async (work) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await work();
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const loadDemo = () =>
+      run(async () => setAssets((await call("loadDemoCatalog")).sort(byTitle)));
+
   const rows = assets.map((asset) => ({
     key: asset.id,
     cells: [
@@ -70,6 +85,10 @@ const CatalogTab = ({ meta, assets, setAssets }) => {
       },
     ],},
 
+  <SectionMessage appearance="error">
+    <Text>{error}</Text>
+  </SectionMessage>
+
   <DynamicTable head={HEAD} rows={rows} rowsPerPage={20} defaultSortKey="title" defaultSortOrder="ASC" />
   <EmptyState
       header="No licensed assets yet"
@@ -83,6 +102,9 @@ const CatalogTab = ({ meta, assets, setAssets }) => {
         <LoadingButton isLoading={busy} onClick={loadDemo}>
           Load demo catalog
         </LoadingButton>
+        <LoadingButton appearance="danger" isLoading={busy} onClick={remove}>
+    Delete
+  </LoadingButton>
       }
   />
   }));
