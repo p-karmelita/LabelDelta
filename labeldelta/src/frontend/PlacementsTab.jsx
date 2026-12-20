@@ -106,6 +106,14 @@ const PlacementsTab = ({ meta }) => {
               Refresh
             </Button>
           </Inline>
+          {data.truncated && (
+            <SectionMessage appearance="warning">
+              <Text>
+                Showing the first {rows.length} placements by broadcast date. This project has
+                more.
+              </Text>
+            </SectionMessage>
+          )}
           <DynamicTable
             head={HEAD}
             rows={rows}
