@@ -58,6 +58,15 @@ const IssuePanel = () => {
   }
 
   const { meta, assets, placement, check } = data;
+  const assetChoices = assets.map((asset) => ({
+    label: `${asset.title} (${asset.assetType})`,
+    value: asset.id,
+  }));
+  const countries = countryOptions(meta, [form.country]);
+  const channels = channelOptions(meta);
+  const complete = form.assetId && form.country && form.channel && form.broadcastDate;
+  const set = (field) => (value) => setForm((current) => ({ ...current, [field]: value }));
+
 
   const savedAsset = placement && assets.find((asset) => asset.id === placement.assetId);
 
@@ -71,6 +80,68 @@ const IssuePanel = () => {
             {savedAsset ? savedAsset.title : "Removed asset"} · {placement.channel} in{" "}
             {placement.country} on {placement.broadcastDate}
           </Text>
+          <ButtonGroup label="Placement actions">
+            <Button onClick={() => setEditing(true)}>Edit placement</Button>
+          </ButtonGroup>
+        </Stack>
+      )}
+
+      {editing && !assets.length && (
+        <SectionMessage appearance="information" title="The rights catalog is empty">
+          <Text>
+            Add licensed assets and their grants on the LabelDelta page of this project, then
+            come back to check a placement.
+          </Text>
+        </SectionMessage>
+      )}
+
+      {editing && assets.length > 0 && (
+        <Stack space="space.150">
+          {!placement && !check && (
+            <Text>Say where and when this work item will use a licensed asset.</Text>
+          )}
+          <Stack space="space.050">
+            <Label labelFor="placement-asset">Asset</Label>
+            <Select
+              inputId="placement-asset"
+              options={assetChoices}
+              value={pick(assetChoices, form.assetId)}
+              onChange={(option) => set("assetId")(option?.value || "")}
+              placeholder="Choose an asset"
+            />
+          </Stack>
+          <Inline space="space.150" shouldWrap>
+            <Stack space="space.050" grow="fill">
+              <Label labelFor="placement-country">Country</Label>
+              <Select
+                inputId="placement-country"
+                options={countries}
+                value={pick(countries, form.country)}
+                onChange={(option) => set("country")(option?.value || "")}
+                placeholder="Choose a country"
+              />
+            </Stack>
+            <Stack space="space.050" grow="fill">
+              <Label labelFor="placement-channel">Channel</Label>
+              <Select
+                inputId="placement-channel"
+                options={channels}
+                value={pick(channels, form.channel)}
+                onChange={(option) => set("channel")(option?.value || "")}
+                placeholder="Choose a channel"
+              />
+            </Stack>
+          </Inline>
+          <Stack space="space.050">
+            <Label labelFor="placement-date">Broadcast date</Label>
+            <DatePicker
+              id="placement-date"
+              value={form.broadcastDate}
+              onChange={set("broadcastDate")}
+              dateFormat="YYYY-MM-DD"
+              placeholder="YYYY-MM-DD"
+            />
+          </Stack>
         </Stack>
       )}
     </Stack>
