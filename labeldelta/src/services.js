@@ -59,3 +59,24 @@ export async function checkIssue(client, issueKey) {
     check,
   };
 }
+
+/** Live check of every work item in the project that carries a placement. */
+export async function listPlacements(client, projectId) {
+  const [{ issues, truncated }, assets] = await Promise.all([
+    searchPlacements(client, projectId),
+    catalog.listAssets(projectId),
+  ]);
+  const assetsById = new Map(assets.map((asset) => [asset.id, asset]));
+  const rows = issues.map((issue) => {
+    const { placement, invalid } = readPlacement(issue.rawPlacement);
+    let check;
+    if (invalid) {
+      check = unresolved(null, INVALID_PLACEMENT);
+    } else {
+      const asset = assetsById.get(placement.assetId);
+      check = asset ? evaluate(asset, placement) : unresolved(placement, MISSING_ASSET);
+    }
+    return { key: issue.key, summary: issue.summary, status: issue.status, check };
+  });
+  return { rows, truncated };
+}
