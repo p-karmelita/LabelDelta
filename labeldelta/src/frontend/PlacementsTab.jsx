@@ -85,6 +85,7 @@ const PlacementsTab = ({ meta }) => {
       { key: "detail", content: detail(check, meta.reasonText) },
     ],
   }));
+  const uncovered = (data?.rows || []).filter((row) => !isCovered(row.check)).length;
 
   return (
     <Stack space="space.200">
@@ -95,6 +96,16 @@ const PlacementsTab = ({ meta }) => {
       )}
       {data && (
         <>
+          <Inline spread="space-between" alignBlock="center">
+            <Text>
+              {rows.length
+                ? `${uncovered} of ${rows.length} placements not covered`
+                : "Placements are added on work items, under Apps, License check."}
+            </Text>
+            <Button isDisabled={loading} onClick={load}>
+              Refresh
+            </Button>
+          </Inline>
           <DynamicTable
             head={HEAD}
             rows={rows}
