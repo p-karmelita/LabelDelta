@@ -25,6 +25,10 @@ const ProjectPage = () => {
 
   useEffect(() => {
     let cancelled = false;
+    const timer = setTimeout(() => {
+      cancelled = true;
+      setError("Jira did not return the rights catalog within 25 seconds.");
+    }, 25000);
     call("getCatalog")
       .then((result) => {
         if (!cancelled) {
