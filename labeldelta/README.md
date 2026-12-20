@@ -41,6 +41,8 @@ forge tunnel
 
 `forge register` replaces the app id in `manifest.yml`. Run it once, and only if the id in the file is not yours.
 
+Check that **Connected to** includes Jira on your intended site. If it shows only Confluence, run `forge install --site YOUR-SITE.atlassian.net --product Jira --environment development` with your site's hostname. Open a Jira project to find **LabelDelta**. The local FastAPI server is optional.
+
 For existing installations run `forge install --upgrade` after deploying. The graph query requires `read:graph:issue:jira`. Check Connected Apps in Atlassian Administration if the graph returns no items.
 
 ## Try it
