@@ -35,4 +35,18 @@ export const DEMO_CATALOG = [
       },
     ],
   },
+  {
+    title: "Archive Portrait 1974",
+    assetType: "still",
+    rightsHolder: "Kolekcja Estate",
+    grants: [
+      {
+        licensee: "Galerie Sud",
+        territories: ["FR", "IT"],
+        channels: ["theatrical"],
+        startsOn: "2024-01-01",
+        endsOn: "2025-12-31",
+      },
+    ],
+  },
 ];
