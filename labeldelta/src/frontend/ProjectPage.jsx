@@ -13,6 +13,7 @@ import {
 } from "@forge/react";
 
 import { call } from "./api.js";
+import CatalogTab from "./CatalogTab.jsx";
 
 const ProjectPage = () => {
   const [meta, setMeta] = useState(null);
@@ -55,6 +56,16 @@ const ProjectPage = () => {
         <Heading size="large">LabelDelta</Heading>
         <Text>Licensed assets, the grants that cover them, and where this project uses them.</Text>
       </Stack>
+      <Tabs id="labeldelta-tabs" shouldUnmountTabPanelOnChange>
+        <TabList>
+          <Tab>Rights catalog</Tab>
+        </TabList>
+        <TabPanel>
+          <Box paddingBlockStart="space.200">
+            <CatalogTab meta={meta} assets={assets} setAssets={setAssets} />
+          </Box>
+        </TabPanel>
+      </Tabs>
     </Stack>
   );
 };
