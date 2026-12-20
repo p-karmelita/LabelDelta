@@ -1,5 +1,5 @@
 import React from "react";
-import ForgeReconciler, { Spinner, useProductContext } from "@forge/react";
+import ForgeReconciler from "@forge/react";
 
 import IssuePanel from "./IssuePanel.jsx";
 import ProjectPage from "./ProjectPage.jsx";
