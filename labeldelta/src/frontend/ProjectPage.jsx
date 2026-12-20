@@ -21,6 +21,7 @@ const ProjectPage = () => {
   const [meta, setMeta] = useState(null);
   const [assets, setAssets] = useState([]);
   const [error, setError] = useState(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
