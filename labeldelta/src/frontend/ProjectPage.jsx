@@ -55,6 +55,10 @@ const ProjectPage = () => {
     return (
       <SectionMessage appearance="error" title="LabelDelta did not load">
         <Text>{error}</Text>
+        <Button onClick={() => {
+          setError(null);
+          setAttempt((current) => current + 1);
+        }}>Retry</Button>
       </SectionMessage>
     );
   }
