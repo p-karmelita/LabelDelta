@@ -9,6 +9,7 @@ import {
   ModalHeader,
   ModalTitle,
   SectionMessage,
+  RadioGroup,
   Stack,
   Text,
   Textfield,
@@ -77,6 +78,8 @@ const AssetModal = ({ meta, asset, onSaved, onClose }) => {
                   <Text>{error}</Text>
                 </SectionMessage>
             )}
+          </Stack>
+        </ModalBody>
         <ModalFooter>
           <Button appearance="subtle" onClick={onClose}>
             Cancel
