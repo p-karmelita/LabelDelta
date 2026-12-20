@@ -76,3 +76,34 @@ export async function getProject(client, keyOrId) {
   const project = await (await expectOk(response, "Project", keyOrId)).json();
   return { id: String(project.id), key: project.key, name: project.name };
 }
+
+/**
+ * Work items of a project that carry a placement, soonest broadcast first.
+ * `placementDate` is the JQL alias declared by jira:entityProperty in the
+ * manifest. Returns the first page and says whether more exist.
+ */
+export async function searchPlacements(client, projectId) {
+  if (!/^\d+$/.test(String(projectId))) {
+    throw new ValidationError("Project ID is not valid.");
+  }
+  const response = await client.requestJira(route`/rest/api/3/search/jql`, {
+    method: "POST",
+    headers: JSON_HEADERS,
+    body: JSON.stringify({
+      jql: `project = ${projectId} AND placementDate >= "1900-01-01" ORDER BY placementDate ASC`,
+      maxResults: SEARCH_PAGE,
+      fields: ["summary", "status"],
+      properties: [PLACEMENT_PROPERTY],
+    }),
+  });
+  const page = await (await expectOk(response, "Project", projectId)).json();
+  return {
+    issues: (page.issues || []).map((issue) => ({
+      key: issue.key,
+      summary: issue.fields?.summary || "",
+      status: issue.fields?.status?.name || "",
+      rawPlacement: issue.properties?.[PLACEMENT_PROPERTY] ?? null,
+    })),
+    truncated: Boolean(page.nextPageToken),
+  };
+}
