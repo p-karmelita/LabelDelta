@@ -15,6 +15,6 @@ const App = () => {
 
 ForgeReconciler.render(
   <React.StrictMode>
-    <App />
+    <ProjectPage />
   </React.StrictMode>,
 );
