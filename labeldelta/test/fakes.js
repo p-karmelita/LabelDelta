@@ -63,10 +63,13 @@ export function fakeJira({ projects = {}, issues = {} } = {}) {
     const parts = url.pathname.split("/").filter(Boolean).slice(3).map(decodeURIComponent);
 
     if (parts[0] === "issue" && parts.length === 2 && method === "GET") {
-      const issue = issues[parts[1]];
+      const key = Object.keys(issues).find((key) =>
+        key === parts[1] || issues[key].id === parts[1]);
+      const issue = issues[key];
       if (!issue) return answer(404, {});
       return answer(200, {
-        key: parts[1],
+        key,
+        id: issue.id,
         fields: { summary: issue.summary, project: projectOf(issue) },
         properties: issue.placement === undefined ? {} : { [PROPERTY]: issue.placement },
       });

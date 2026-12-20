@@ -30,6 +30,11 @@ export const CheckResult = ({ check, reasonText }) => {
         >
             <Stack space="space.100">
                 <Text>{check.summary}</Text>
+                {!!check.alternativeChannels?.length && (
+                    <Text>
+                        Covered channels for the same country and date: {check.alternativeChannels.join(", ")}.
+                    </Text>
+                )}
                 {covered ? (
                     <List type="unordered">
                         {check.matches.map((grant) => (

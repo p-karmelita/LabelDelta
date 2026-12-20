@@ -15,6 +15,7 @@ import {
 
 import { call, channelOptions, countryOptions, pick } from "./api.js";
 import { CheckResult } from "./CheckResult.jsx";
+import ReleaseReview from "./ReleaseReview.jsx";
 
 const EMPTY = { assetId: "", country: "", channel: "", broadcastDate: "" };
 
@@ -93,6 +94,7 @@ const IssuePanel = () => {
   return (
     <Stack space="space.200">
       {check && <CheckResult check={check} reasonText={meta.reasonText} />}
+      {!busy && <ReleaseReview />}
 
       {placement && !editing && (
         <Stack space="space.100">

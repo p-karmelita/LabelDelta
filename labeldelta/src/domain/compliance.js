@@ -1,4 +1,4 @@
-import { WORLD } from "./constants.js";
+import { CHANNELS, WORLD } from "./constants.js";
 
 // Dates are validated YYYY-MM-DD strings, so string comparison orders them.
 export function gapReasons(grant, placement) {
@@ -44,6 +44,9 @@ export function evaluate(asset, placement) {
 
   return {
     verdict: matches.length ? "covered" : "not_covered",
+    alternativeChannels: matches.length ? [] : CHANNELS.filter((channel) =>
+      grants.some((grant) => !gapReasons(grant, { ...placement, channel }).length),
+    ),
     summary,
     asset: {
       id: asset.id,

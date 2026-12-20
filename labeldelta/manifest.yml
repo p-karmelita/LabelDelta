@@ -89,14 +89,25 @@ modules:
           legal advice; you report what the catalog says.
         - If an action returns an error, tell the user what it says.
       conversationStarters:
+        - Review this release and its linked work items for license gaps.
         - Is this work item's placement licensed?
         - Which placements in this project are not covered?
-        - What do we have licensed in this project?
+      skills:
+        - review-media-release
       actions:
         - check-work-item
         - check-placement
         - list-catalog
         - list-placements
+  rovo:skill:
+    - key: review-media-release
+      source:
+        dir: skills/review-media-release
+      dependencies:
+        tools:
+          - review-release
+          - check-placement
+          - list-placements
   # Exposes the same read-only actions as MCP tools for Rovo Studio agents
   # and, once a site admin enables it, external MCP clients.
   rovo:mcp:
@@ -107,7 +118,19 @@ modules:
         - check-placement
         - list-catalog
         - list-placements
+        - review-release
   action:
+    - key: review-release
+      name: Review release dependencies
+      function: action-review-release
+      actionVerb: GET
+      description: Check the saved placement and up to eight related Jira items from Teamwork Graph. Return license gaps and covered channel alternatives for the same date and territory.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: Jira key such as MEDIA-12. Required outside a Jira work item.
     - key: check-work-item
       name: Check work item license
       function: action-check-work-item
@@ -188,6 +211,8 @@ modules:
           required: false
           description: Set to true to return only placements that are not covered.
   function:
+    - key: action-review-release
+      handler: index.reviewReleaseAction
     - key: resolver
       handler: index.handler
     - key: validate-required
@@ -206,6 +231,14 @@ resources:
   - key: main
     path: src/frontend/index.jsx
 app:
+  rovo:
+    tag: ldelta
+    description: Review media licenses, compare placements and check linked Jira work before release.
+    keywords:
+      - licensing
+      - media
+      - placements
+      - release
   runtime:
     name: nodejs24.x
     memoryMB: 256
@@ -214,5 +247,6 @@ app:
 permissions:
   scopes:
     - read:jira-work
+    - read:graph:issue:jira
     - write:jira-work
     - storage:app
