@@ -35,3 +35,7 @@ async function validate(args, { requirePlacement }) {
 /** Blocks unless the work item has a placement and a grant covers it. */
 export const validateLicenseRequired = (args) =>
   validate(args, { requirePlacement: true });
+
+/** Blocks only when a placement is set and no grant covers it. */
+export const validateLicenseIfSet = (args) =>
+  validate(args, { requirePlacement: false });
