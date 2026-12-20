@@ -45,6 +45,11 @@ const CatalogTab = ({ meta, assets, setAssets }) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
+  const upsert = (saved) =>
+      setAssets((current) =>
+          [...current.filter((asset) => asset.id !== saved.id), saved].sort(byTitle),
+      );
+
   const run = async (work) => {
     setBusy(true);
     setError(null);
@@ -59,6 +64,8 @@ const CatalogTab = ({ meta, assets, setAssets }) => {
 
   const loadDemo = () =>
       run(async () => setAssets((await call("loadDemoCatalog")).sort(byTitle)));
+
+      <AssetGrants meta={meta} asset={open} onChanged={upsert} onBack={() => setOpenId(null)} />
 
   const rows = assets.map((asset) => ({
     key: asset.id,
@@ -85,9 +92,9 @@ const CatalogTab = ({ meta, assets, setAssets }) => {
       },
     ],},
 
-  <SectionMessage appearance="error">
-    <Text>{error}</Text>
-  </SectionMessage>
+        <SectionMessage appearance="error">
+          <Text>{error}</Text>
+        </SectionMessage>
 
   <DynamicTable head={HEAD} rows={rows} rowsPerPage={20} defaultSortKey="title" defaultSortOrder="ASC" />
   <EmptyState
@@ -102,6 +109,37 @@ const CatalogTab = ({ meta, assets, setAssets }) => {
         <LoadingButton isLoading={busy} onClick={loadDemo}>
           Load demo catalog
         </LoadingButton>
+        <ModalTransition>
+      {editor && (
+        <AssetModal
+        meta={meta}
+      asset={editor.asset}
+      onClose={() => setEditor(null)}
+      onSaved={(saved) => {
+        upsert(saved);
+        setEditor(null);
+      }}
+  />
+  <Modal onClose={() => setRemoving(null)}>
+    <ModalHeader>
+      <ModalTitle appearance="danger">Delete {removing.title}?</ModalTitle>
+    </ModalHeader>
+    <ModalBody>
+      <Text>
+        This deletes the asset and its {removing.grants.length}{" "}
+        {removing.grants.length === 1 ? "grant" : "grants"}. Work items that place this
+        asset will show as not covered.
+      </Text>
+    </ModalBody>
+    <ModalFooter>
+      <Button appearance="subtle" onClick={() => setRemoving(null)}>
+        Cancel
+      </Button>
+      <LoadingButton appearance="danger" isLoading={busy} onClick={remove}>
+        Delete
+      </LoadingButton>
+    </ModalFooter>
+  </Modal>
         <LoadingButton appearance="danger" isLoading={busy} onClick={remove}>
     Delete
   </LoadingButton>
