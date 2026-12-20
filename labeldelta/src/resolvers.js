@@ -45,4 +45,25 @@ function issueKeyOf({ context }) {
   return key;
 }
 
+const assetOptions = (assets) =>
+  assets.map(({ id, title, assetType }) => ({ id, title, assetType }));
+
+define("getCatalog", async (request) => {
+  const project = projectOf(request);
+  return { meta: META, project, assets: await catalog.listAssets(project.id) };
+});
+
+define("createAsset", (request) =>
+  catalog.createAsset(projectOf(request).id, request.payload.asset),
+);
+
+define("updateAsset", (request) =>
+  catalog.updateAsset(projectOf(request).id, request.payload.assetId, request.payload.asset),
+);
+
+define("deleteAsset", async (request) => {
+  await catalog.deleteAsset(projectOf(request).id, request.payload.assetId);
+  return { assetId: request.payload.assetId };
+});
+
 export const handler = resolver.getDefinitions();
