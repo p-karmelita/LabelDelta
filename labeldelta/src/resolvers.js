@@ -1,5 +1,5 @@
 import api from "@forge/api";
-import Resolver from "@forge/resolver";
+import { makeResolver } from "@forge/resolver";
 
 import { META } from "./domain/constants.js";
 import { isExpected, ValidationError } from "./domain/errors.js";
@@ -10,12 +10,12 @@ import { catalog } from "./storage/forgeCatalog.js";
 import { DEMO_CATALOG } from "./storage/demo.js";
 import { reviewRelease } from "./release.js";
 
-const resolver = new Resolver();
+const handlers = {};
 
 // Expected failures travel as data so the UI can show the message as written.
 // Anything else is logged and rethrown.
 function define(name, handler) {
-  resolver.define(name, async (request) => {
+  handlers[name] = async (request) => {
     try {
       return { ok: true, data: await handler(request) };
     } catch (error) {
@@ -25,7 +25,7 @@ function define(name, handler) {
       console.error(`Resolver ${name} failed`, error);
       throw error;
     }
-  });
+  };
 }
 
 // Project and work item always come from the Forge context, never from the
@@ -121,4 +121,4 @@ define("clearPlacement", async (request) => {
   return { placement: null, check: null };
 });
 
-export const handler = resolver.getDefinitions();
+export const handler = makeResolver(handlers);
