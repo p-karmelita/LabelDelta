@@ -44,7 +44,7 @@ Save a UTF-8 JSON file containing an array of assets. Each entry uses the same f
 Run this optional step only after saving the file. Replace the example path with the path to your own JSON file.
 
 ```powershell
-$env:LABELDELTA_ASSET_IMPORT = 'C:\data\assets.json'
+$env:LABELDELTA_ASSET_IMPORT = (Resolve-Path -LiteralPath '.\assets.json' -ErrorAction Stop).Path
 .\.venv\Scripts\python -m uvicorn app.main:app --app-dir web
 ```
 
