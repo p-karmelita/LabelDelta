@@ -49,7 +49,7 @@ const ProjectPage = () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, []);
+  }, [attempt]);
 
   if (error) {
     return (
