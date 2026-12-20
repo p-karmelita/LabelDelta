@@ -48,3 +48,22 @@ export async function getIssue(client, issueKey) {
     rawPlacement: issue.properties?.[PLACEMENT_PROPERTY] ?? null,
   };
 }
+
+export async function setPlacement(client, issueKey, placement) {
+  const response = await client.requestJira(
+    route`/rest/api/3/issue/${issueKey}/properties/${PLACEMENT_PROPERTY}`,
+    { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify(placement) },
+  );
+  await expectOk(response, "Work item", issueKey);
+}
+
+export async function deletePlacement(client, issueKey) {
+  const response = await client.requestJira(
+    route`/rest/api/3/issue/${issueKey}/properties/${PLACEMENT_PROPERTY}`,
+    { method: "DELETE" },
+  );
+  // 404 means there was no placement to remove.
+  if (response.status !== 404) {
+    await expectOk(response, "Work item", issueKey);
+  }
+}
