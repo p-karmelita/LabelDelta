@@ -77,6 +77,17 @@ export function createCatalog({ kvs, beginsWith, newId = randomUUID }) {
     return asset;
   }
 
+  async function deleteGrant(projectId, assetId, grantId) {
+    const current = await getAsset(projectId, assetId);
+    const grants = current.grants.filter((grant) => grant.id !== grantId);
+    if (grants.length === current.grants.length) {
+      throw new NotFoundError("Grant", grantId);
+    }
+    const asset = { ...current, grants };
+    await kvs.set(assetKey(projectId, assetId), asset);
+    return asset;
+  }
+
   return {
     listAssets,
     getAsset,
@@ -84,5 +95,6 @@ export function createCatalog({ kvs, beginsWith, newId = randomUUID }) {
     updateAsset,
     deleteAsset,
     addGrant,
+    deleteGrant,
   };
 }
