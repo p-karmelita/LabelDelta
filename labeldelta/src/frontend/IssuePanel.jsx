@@ -67,6 +67,26 @@ const IssuePanel = () => {
   const complete = form.assetId && form.country && form.channel && form.broadcastDate;
   const set = (field) => (value) => setForm((current) => ({ ...current, [field]: value }));
 
+  const run = async (name, payload, action) => {
+    setBusy(action);
+    setError(null);
+    try {
+      const result = await call(name, payload);
+      setData((current) => ({ ...current, ...result }));
+      setForm(result.placement || EMPTY);
+      setEditing(!result.placement);
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const cancel = () => {
+    setForm(placement || EMPTY);
+    setEditing(false);
+    setError(null);
+  };
 
   const savedAsset = placement && assets.find((asset) => asset.id === placement.assetId);
 
@@ -142,7 +162,28 @@ const IssuePanel = () => {
               placeholder="YYYY-MM-DD"
             />
           </Stack>
+          <ButtonGroup label="Save placement">
+            <LoadingButton
+              appearance="primary"
+              isDisabled={!complete}
+              isLoading={busy === "save"}
+              onClick={() => run("savePlacement", { placement: form }, "save")}
+            >
+              Save and check
+            </LoadingButton>
+            {placement && (
+              <Button appearance="subtle" onClick={cancel}>
+                Cancel
+              </Button>
+            )}
+          </ButtonGroup>
         </Stack>
+      )}
+
+      {error && (
+        <SectionMessage appearance="error">
+          <Text>{error}</Text>
+        </SectionMessage>
       )}
     </Stack>
   );
