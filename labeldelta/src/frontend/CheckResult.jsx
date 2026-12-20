@@ -16,3 +16,6 @@ export const VerdictLozenge = ({ check }) =>
 
 export const grantLine = (grant) =>
     `${grant.territories.join(", ")} · ${grant.channels.join(", ")} · ${grant.startsOn} to ${grant.endsOn}`;
+
+export const gapText = (gap, reasonText) =>
+    gap.reasons.map((reason) => reasonText[reason] || reason).join(" ");
