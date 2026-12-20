@@ -103,4 +103,19 @@ define("getIssueCheck", async (request) => {
   return { meta: META, assets: assetOptions(assets), placement, check };
 });
 
+define("savePlacement", async (request) => {
+  const project = projectOf(request);
+  const placement = parsePlacement(request.payload.placement);
+  // Fails with "Asset ... was not found" before anything is written.
+  await catalog.getAsset(project.id, placement.assetId);
+  // As the user, so Jira enforces the edit permission on the work item.
+  await setPlacement(api.asUser(), issueKeyOf(request), placement);
+  return { placement, check: await checkPlacement(project.id, placement) };
+});
+
+define("clearPlacement", async (request) => {
+  await deletePlacement(api.asUser(), issueKeyOf(request));
+  return { placement: null, check: null };
+});
+
 export const handler = resolver.getDefinitions();
