@@ -67,6 +67,13 @@ const CatalogTab = ({ meta, assets, setAssets }) => {
 
       <AssetGrants meta={meta} asset={open} onChanged={upsert} onBack={() => setOpenId(null)} />
 
+  const remove = () =>
+      run(async () => {
+        const { assetId } = await call("deleteAsset", { assetId: removing.id });
+        setAssets((current) => current.filter((asset) => asset.id !== assetId));
+        setRemoving(null);
+      });
+
   const rows = assets.map((asset) => ({
     key: asset.id,
     cells: [
