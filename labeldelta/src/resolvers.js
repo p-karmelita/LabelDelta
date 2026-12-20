@@ -74,4 +74,20 @@ define("deleteGrant", (request) =>
   catalog.deleteGrant(projectOf(request).id, request.payload.assetId, request.payload.grantId),
 );
 
+define("loadDemoCatalog", async (request) => {
+  const { id } = projectOf(request);
+  if ((await catalog.listAssets(id)).length) {
+    throw new ValidationError("The demo catalog can only be loaded into an empty catalog.");
+  }
+  const assets = [];
+  for (const { grants, ...asset } of DEMO_CATALOG) {
+    let saved = await catalog.createAsset(id, asset);
+    for (const grant of grants) {
+      saved = await catalog.addGrant(id, saved.id, grant);
+    }
+    assets.push(saved);
+  }
+  return assets;
+});
+
 export const handler = resolver.getDefinitions();
