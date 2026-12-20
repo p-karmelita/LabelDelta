@@ -23,3 +23,17 @@ function readPlacement(raw) {
     throw error;
   }
 }
+
+/** Check a validated placement against the project's catalog. */
+export async function checkPlacement(projectId, placement) {
+  let asset;
+  try {
+    asset = await catalog.getAsset(projectId, placement.assetId);
+  } catch (error) {
+    if (error instanceof NotFoundError) {
+      return unresolved(placement, MISSING_ASSET);
+    }
+    throw error;
+  }
+  return evaluate(asset, placement);
+}
