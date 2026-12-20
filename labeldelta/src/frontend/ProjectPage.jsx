@@ -14,6 +14,7 @@ import {
 
 import { call } from "./api.js";
 import CatalogTab from "./CatalogTab.jsx";
+import PlacementsTab from "./PlacementsTab.jsx";
 
 const ProjectPage = () => {
   const [meta, setMeta] = useState(null);
@@ -59,10 +60,16 @@ const ProjectPage = () => {
       <Tabs id="labeldelta-tabs" shouldUnmountTabPanelOnChange>
         <TabList>
           <Tab>Rights catalog</Tab>
+          <Tab>Placements</Tab>
         </TabList>
         <TabPanel>
           <Box paddingBlockStart="space.200">
             <CatalogTab meta={meta} assets={assets} setAssets={setAssets} />
+          </Box>
+        </TabPanel>
+        <TabPanel>
+          <Box paddingBlockStart="space.200">
+            <PlacementsTab meta={meta} />
           </Box>
         </TabPanel>
       </Tabs>
