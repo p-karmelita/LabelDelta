@@ -1,0 +1,35 @@
+import { route } from "@forge/api";
+
+import { PLACEMENT_PROPERTY } from "../domain/constants.js";
+import { NotFoundError, ValidationError } from "../domain/errors.js";
+
+// Every function takes `client`: api.asUser() to act with the caller's Jira
+// permissions, api.asApp() where no user is present (workflow validators).
+
+const ISSUE_KEY = /^[A-Za-z][A-Za-z0-9_]*-\d+$/;
+const PROJECT_REF = /^([A-Za-z][A-Za-z0-9_]{1,19}|\d+)$/;
+const SEARCH_PAGE = 100;
+
+const JSON_HEADERS = {
+  Accept: "application/json",
+  "Content-Type": "application/json",
+};
+
+export const isIssueKey = (value) =>
+  typeof value === "string" && ISSUE_KEY.test(value.trim());
+
+export const isProjectRef = (value) =>
+  typeof value === "string" && PROJECT_REF.test(value.trim());
+
+async function expectOk(response, kind, id) {
+  if (response.status === 404) {
+    throw new NotFoundError(kind, id);
+  }
+  if (response.status === 401 || response.status === 403) {
+    throw new ValidationError(`You do not have access to ${kind.toLowerCase()} ${id}.`);
+  }
+  if (!response.ok) {
+    throw new Error(`Jira answered ${response.status} for ${kind.toLowerCase()} ${id}.`);
+  }
+  return response;
+}
