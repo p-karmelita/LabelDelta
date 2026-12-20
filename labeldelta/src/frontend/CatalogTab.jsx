@@ -33,3 +33,56 @@ const HEAD = {
 
 const byTitle = (left, right) =>
     left.title.localeCompare(right.title, "en", { sensitivity: "base" });
+
+/**
+ * The rights catalog. Saved changes are applied to local state from what the
+ * resolver returns, so the list is right even before storage queries catch up.
+ */
+const CatalogTab = ({ meta, assets, setAssets }) => {
+  const [openId, setOpenId] = useState(null);
+  const [editor, setEditor] = useState(null);
+  const [removing, setRemoving] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+
+  const rows = assets.map((asset) => ({
+    key: asset.id,
+    cells: [
+      { key: `t:${asset.title.toLowerCase()}`, content: asset.title },
+      { key: `y:${asset.assetType}`, content: asset.assetType },
+      { key: `h:${asset.rightsHolder.toLowerCase()}`, content: asset.rightsHolder },
+      { key: asset.grants.length, content: asset.grants.length },
+      {
+        key: "actions",
+        content: (
+            <ButtonGroup label={`Actions for ${asset.title}`}>
+              <Button spacing="compact" onClick={() => setOpenId(asset.id)}>
+                Grants
+              </Button>
+              <Button spacing="compact" appearance="subtle" onClick={() => setEditor({ asset })}>
+                Edit
+              </Button>
+              <Button spacing="compact" appearance="subtle" onClick={() => setRemoving(asset)}>
+                Delete
+              </Button>
+            </ButtonGroup>
+        ),
+      },
+    ],},
+
+  <DynamicTable head={HEAD} rows={rows} rowsPerPage={20} defaultSortKey="title" defaultSortOrder="ASC" />
+  <EmptyState
+      header="No licensed assets yet"
+      description="Add the music, video, and stills this project uses, then record the grants that license them."
+      primaryAction={
+        <Button appearance="primary" onClick={() => setEditor({})}>
+          Add asset
+        </Button>
+      }
+      secondaryAction={
+        <LoadingButton isLoading={busy} onClick={loadDemo}>
+          Load demo catalog
+        </LoadingButton>
+      }
+  />
+  }));
