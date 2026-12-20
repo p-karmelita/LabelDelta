@@ -80,3 +80,13 @@ export async function listPlacements(client, projectId) {
   });
   return { rows, truncated };
 }
+
+/** One line that names what was checked, for messages outside the panel. */
+export function describePlacement(check) {
+  const { placement, asset } = check;
+  if (!placement) {
+    return "";
+  }
+  const title = asset ? asset.title : "Unknown asset";
+  return `${title}, ${placement.channel} in ${placement.country} on ${placement.broadcastDate}.`;
+}
