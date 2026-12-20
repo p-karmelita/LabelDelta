@@ -67,3 +67,12 @@ export async function deletePlacement(client, issueKey) {
     await expectOk(response, "Work item", issueKey);
   }
 }
+
+export async function getProject(client, keyOrId) {
+  const response = await client.requestJira(
+    route`/rest/api/3/project/${keyOrId}`,
+    { headers: { Accept: "application/json" } },
+  );
+  const project = await (await expectOk(response, "Project", keyOrId)).json();
+  return { id: String(project.id), key: project.key, name: project.name };
+}
