@@ -27,6 +27,11 @@ TERRITORIES = ["PL", "DE", "CZ", "FR", "IT", "ES", "GB", "US", "WORLD"]
 def load_asset_catalog(path: Path) -> Store:
     try:
         assets = TypeAdapter(list[AssetIn]).validate_json(path.read_bytes())
+    except FileNotFoundError as error:
+        raise ValueError(
+            f"Asset catalog not found at {path}. Set LABELDELTA_ASSET_IMPORT "
+            "to an existing JSON file or unset it to use the demo catalog."
+        ) from error
     except (OSError, ValidationError) as error:
         raise ValueError(f"Could not import the asset catalog from {path}.") from error
 
