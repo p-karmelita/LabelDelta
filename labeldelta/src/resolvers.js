@@ -66,4 +66,12 @@ define("deleteAsset", async (request) => {
   return { assetId: request.payload.assetId };
 });
 
+define("addGrant", (request) =>
+  catalog.addGrant(projectOf(request).id, request.payload.assetId, request.payload.grant),
+);
+
+define("deleteGrant", (request) =>
+  catalog.deleteGrant(projectOf(request).id, request.payload.assetId, request.payload.grantId),
+);
+
 export const handler = resolver.getDefinitions();
