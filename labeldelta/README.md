@@ -13,7 +13,9 @@ A team keeps a rights catalog per Jira project: licensed assets (music, video, s
 | Work item, **Apps**, **License check** | Set the placement and see the verdict. |
 | Workflow editor, validators | Two validators that block a transition when the placement is not licensed. |
 | JQL | `placementAsset`, `placementCountry`, `placementChannel`, `placementDate`. |
-| Rovo | Agent **LabelDelta Rights Advisor** with four read-only actions. The same actions are exposed as MCP tools. |
+| Rovo | **LabelDelta Rights Advisor** and the reusable **review-media-release** skill. |
+| MCP | Five read-only tools for Rovo Studio and enabled external clients. |
+| Teamwork Graph | Review related Jira items from **License check** or the **review-release** tool. |
 
 The verdict is never stored. The panel, the Placements tab, the validators, and the Rovo actions all compute it from the current catalog, so a grant that is edited or removed changes the answer everywhere at once.
 
@@ -38,7 +40,7 @@ forge tunnel
 
 `forge register` replaces the app id in `manifest.yml`. Run it once, and only if the id in the file is not yours.
 
-If the app was installed before this version, run `forge install --upgrade` after deploying. The new `storage:app` scope needs fresh consent.
+For existing installations run `forge install --upgrade` after deploying. The graph query requires `read:graph:issue:jira`. Check Connected Apps in Atlassian Administration if the graph returns no items.
 
 ## Try it
 
@@ -49,6 +51,17 @@ If the app was installed before this version, run `forge install --upgrade` afte
 5. Back on the **LabelDelta** tab, open **Placements**. The work item is listed as not covered.
 6. In JQL search, run `placementChannel = "tv"`.
 7. In Rovo chat, pick **LabelDelta Rights Advisor** and ask "Which placements in this project are not covered?"
+
+### Review a release across Jira, Rovo and MCP
+
+1. Link a second work item to the first using a Jira dependency. Give it the same music, country and date with the radio channel. Leave the first on TV.
+2. Open **Check linked work with Teamwork Graph** in the first panel after indexing. The linked radio placement should be covered. The original TV placement remains uncovered. Radio and VOD are alternatives for Poland on that date.
+3. Ask Rights Advisor to review the release and linked items for the actual Jira key. Compare the returned verdicts with the panels.
+4. In Rovo Studio, add LabelDelta tools to a custom agent. Call `review-release` with `{"issueKey":"MEDIA-12"}` using a real key. Verify a proposed change with `check-placement`. The remaining tools are `check-work-item`, `list-placements` and `list-catalog`. External MCP clients require separate administrator enablement in Connected Apps.
+
+The [curated query](https://developer.atlassian.com/platform/teamwork-graph/curated-queries/) reads the first eight related IDs as the caller. Jira checks access to each item again. Each item uses its own project's catalog. Results describe visible data only. A partial page, failed read or graph outage cannot establish release readiness. Graph checks run on demand and never control workflow transitions.
+
+See the [Marketplace draft and review checklist](MARKETPLACE.md).
 
 ### Workflow validators
 

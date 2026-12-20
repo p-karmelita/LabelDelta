@@ -7,11 +7,10 @@
 [![npm](https://img.shields.io/badge/npm-Node--package-orange?style=for-the-badge&logo=npm&logoColor=white)](https://www.npmjs.com/)
 [![pytest](https://img.shields.io/badge/tests-pytest-0A6EBF?style=for-the-badge&logo=pytest&logoColor=white)](https://docs.pytest.org/)
 [![Ruff](https://img.shields.io/badge/lint-Ruff-111827?style=for-the-badge&logo=ruff&logoColor=white)](https://beta.ruff.rs/)
-[![License](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](./LICENSE)
 
+LabelDelta helps teams check media rights before release. Built for Codegeist 2026, the Jira app compares a planned placement with the grants on file and explains any mismatch in territory, channel or date.
 
-
-Project for Codegeist 2026. Compares a planned media placement with the license that covers it.
+[Set up the Forge app](labeldelta/README.md#first-run) · [Try the Jira demo](labeldelta/README.md#try-it) · [Review a release with Rovo and MCP](labeldelta/README.md#review-a-release-across-jira-rovo-and-mcp)
 
 ## Web prototype
 
