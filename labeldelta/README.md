@@ -34,7 +34,8 @@ npm install
 forge login
 forge register
 forge deploy
-forge install --demo-site
+forge install --demo-site --product Jira
+forge install list
 forge tunnel
 ```
 
