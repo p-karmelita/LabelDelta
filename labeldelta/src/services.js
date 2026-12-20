@@ -37,3 +37,25 @@ export async function checkPlacement(projectId, placement) {
   }
   return evaluate(asset, placement);
 }
+
+/** Live check of the placement saved on one work item. `check` is null when none is saved. */
+export async function checkIssue(client, issueKey) {
+  const issue = await getIssue(client, issueKey);
+  const { placement, invalid } = readPlacement(issue.rawPlacement);
+  let check = null;
+  if (invalid) {
+    check = unresolved(null, INVALID_PLACEMENT);
+  } else if (placement) {
+    check = await checkPlacement(issue.projectId, placement);
+  }
+  return {
+    issue: {
+      key: issue.key,
+      summary: issue.summary,
+      projectId: issue.projectId,
+      projectKey: issue.projectKey,
+    },
+    placement,
+    check,
+  };
+}
