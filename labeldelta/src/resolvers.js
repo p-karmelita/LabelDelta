@@ -90,4 +90,17 @@ define("loadDemoCatalog", async (request) => {
   return assets;
 });
 
+define("listPlacements", (request) =>
+  listPlacements(api.asUser(), projectOf(request).id),
+);
+
+define("getIssueCheck", async (request) => {
+  const project = projectOf(request);
+  const [{ placement, check }, assets] = await Promise.all([
+    checkIssue(api.asUser(), issueKeyOf(request)),
+    catalog.listAssets(project.id),
+  ]);
+  return { meta: META, assets: assetOptions(assets), placement, check };
+});
+
 export const handler = resolver.getDefinitions();
