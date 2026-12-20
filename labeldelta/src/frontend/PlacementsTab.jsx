@@ -33,3 +33,79 @@ const detail = (check, reasonText) => {
   }
   return check.gaps.map((gap) => `${gap.licensee}: ${gapText(gap, reasonText)}`).join(" ");
 };
+
+/** Every work item in the project that has a placement, checked live. */
+const PlacementsTab = ({ meta }) => {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  const load = () => {
+    setLoading(true);
+    setError(null);
+    return call("listPlacements")
+      .then(setData)
+      .catch((failure) => setError(failure.message))
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  if (!data && loading) {
+    return <Spinner label="Checking placements" />;
+  }
+
+  const rows = (data?.rows || []).map(({ key, summary, status, check }) => ({
+    key,
+    cells: [
+      {
+        key: "key",
+        content: (
+          <Stack space="space.0">
+            <Link href={`/browse/${key}`} openNewTab>
+              {key}
+            </Link>
+            <Text size="small">
+              {summary} · {status}
+            </Text>
+          </Stack>
+        ),
+      },
+      { key: "asset", content: check.asset?.title || "Not in catalog" },
+      {
+        key: "placement",
+        content: check.placement
+          ? `${check.placement.channel} in ${check.placement.country}`
+          : "Not valid",
+      },
+      { key: check.placement?.broadcastDate || "", content: check.placement?.broadcastDate || "" },
+      { key: check.verdict, content: <VerdictLozenge check={check} /> },
+      { key: "detail", content: detail(check, meta.reasonText) },
+    ],
+  }));
+
+  return (
+    <Stack space="space.200">
+      {error && (
+        <SectionMessage appearance="error">
+          <Text>{error}</Text>
+        </SectionMessage>
+      )}
+      {data && (
+        <>
+          <DynamicTable
+            head={HEAD}
+            rows={rows}
+            rowsPerPage={25}
+            isLoading={loading}
+            emptyView={<Text>No work item in this project has a placement yet.</Text>}
+          />
+        </>
+      )}
+    </Stack>
+  );
+};
+
+export default PlacementsTab;
