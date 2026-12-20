@@ -33,3 +33,18 @@ async function expectOk(response, kind, id) {
   }
   return response;
 }
+
+export async function getIssue(client, issueKey) {
+  const response = await client.requestJira(
+    route`/rest/api/3/issue/${issueKey}?fields=summary,project&properties=${PLACEMENT_PROPERTY}`,
+    { headers: { Accept: "application/json" } },
+  );
+  const issue = await (await expectOk(response, "Work item", issueKey)).json();
+  return {
+    key: issue.key,
+    summary: issue.fields?.summary || "",
+    projectId: String(issue.fields.project.id),
+    projectKey: issue.fields.project.key,
+    rawPlacement: issue.properties?.[PLACEMENT_PROPERTY] ?? null,
+  };
+}
