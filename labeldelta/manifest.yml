@@ -8,7 +8,7 @@ modules:
       title: LabelDelta
   jira:issuePanel:
     - key: labeldelta-issue-panel
-      resource: main
+      resource: issue-panel
       resolver:
         function: resolver
       render: native
@@ -124,7 +124,9 @@ modules:
       name: Review release dependencies
       function: action-review-release
       actionVerb: GET
-      description: Check the saved placement and up to eight related Jira items from Teamwork Graph. Return license gaps and covered channel alternatives for the same date and territory.
+      description: Check the saved placement and up to eight related Jira items from
+        Teamwork Graph. Return license gaps and covered channel alternatives for
+        the same date and territory.
       inputs:
         issueKey:
           title: Work item key
@@ -230,10 +232,13 @@ modules:
 resources:
   - key: main
     path: src/frontend/index.jsx
+  - key: issue-panel
+    path: src/frontend/issue.jsx
 app:
   rovo:
     tag: ldelta
-    description: Review media licenses, compare placements and check linked Jira work before release.
+    description: Review media licenses, compare placements and check linked Jira
+      work before release.
     keywords:
       - licensing
       - media
@@ -243,7 +248,7 @@ app:
     name: nodejs24.x
     memoryMB: 256
     architecture: arm64
-  id: ari:cloud:ecosystem::app/bad85fe5-ad35-41a0-9a1f-bb9d918cc179
+  id: ari:cloud:ecosystem::app/62730f94-2396-44d4-a020-7843104754b3
 permissions:
   scopes:
     - read:jira-work
