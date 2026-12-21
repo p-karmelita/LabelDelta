@@ -12,9 +12,11 @@ LabelDelta helps teams check media rights before release. Built for Codegeist 20
 
 [Set up the Forge app](labeldelta/README.md#first-run) · [Try the Jira demo](labeldelta/README.md#try-it) · [Review a release with Rovo and MCP](labeldelta/README.md#review-a-release-across-jira-rovo-and-mcp)
 
-## Web prototype
+## Live Demo
 
-https://label-delta.replit.app/
+[![Live Demo](https://shields.io)](https://label-delta.replit.app/)
+
+## Web prototype
 
 FastAPI app in `web/`. It keeps an in-memory rights catalog and checks a placement (country, channel, broadcast date) against the grants on file. Data resets when the server stops.
 
