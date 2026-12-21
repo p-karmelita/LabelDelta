@@ -14,7 +14,7 @@ LabelDelta helps teams check media rights before release. Built for Codegeist 20
 
 ## Live Demo
 
-[![Live Demo](https://shields.io)](https://label-delta.replit.app/)
+[![Live Demo](https://img.shields.io/badge/Live-Demo-brightgreen?style=for-the-badge)](https://label-delta.replit.app/)
 
 ## Web prototype
 
